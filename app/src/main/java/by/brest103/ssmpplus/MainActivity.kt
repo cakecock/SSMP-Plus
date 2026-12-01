@@ -2230,7 +2230,7 @@ class MainActivity : AppCompatActivity() {
         addButtonGroup("lightReaction", "Реакция на свет:", listOf("ДА", "НЕТ"))
         addButtonGroup("speech", "Речь:", listOf("СОХРАНЕНА", "НАРУШЕНА", "ОТСУТСТВУЕТ"))
         addButtonGroup("face", "Лицо:", listOf("СИММЕТРИЧНОЕ", "АСИММЕТРИЧНОЕ"))
-        addButtonGroup("gait", "Походка:", listOf("СВОБОДНАЯ", "ШАТКАЯ", "НАРУШЕНА", "НЕ ОЦЕНИВАЛАСЬ"))
+        addButtonGroup("gait", "Походка:", listOf("СВОБОДНАЯ", "НАРУШЕНА", "НЕ ОЦЕНИВАЛАСЬ"))
         addButtonGroup("nystagmus", "Нистагм:", listOf("НЕТ", "ГОРИЗОНТАЛЬНЫЙ", "ВЕРТИКАЛЬНЫЙ", "ДА"))
         addTextField("muscleTone", "Тонус мышц:", "Нормальный", 1, listOf("Нормальный", "Снижен", "Повышен", "Атония", "Трупное окоченение"))
         addTextField("pathologicalReflexes", "Патологические рефлексы:", "Отрицательные", 1, listOf("Отрицательные", "Положительные", "Симптом Бабинского справа", "Симптом Бабинского слева"))

@@ -363,7 +363,6 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "ssmp_plus.db
         ecgAfter: String = "Без динамики.", attack: String = "КУПИРОВАН", effect: String = "УЛУЧШЕНИЕ",
         callResult: String = "ОСТАВЛЕН НА МЕСТЕ", recommendedTherapy: String = "",
         allergy: String = "НЕТ"
-    ): BestCardSample { recommendedTherapy: String = ""
     ): BestCardSample {
         val json = JSONObject().apply {
             put("diagnosis", diagnosis); put("mkb", mkb); put("complaints", complaints); put("anamnesis", anamnesis)

@@ -1430,7 +1430,9 @@ function formatCardText(jsonStr) {
 
             const matchVal = (ot, v) => {
                 if (!ot || ot === 'не выбрано') return false;
-                if (ot === v || ot.includes(v) || v.includes(ot)) return true;
+                const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const wordMatch = (hay, needle) => new RegExp('(^|[^a-zа-яё0-9])' + esc(needle) + '($|[^a-zа-яё0-9])', 'i').test(hay);
+                if (ot === v || ot.startsWith(v) || v.startsWith(ot) || wordMatch(ot, v) || wordMatch(v, ot)) return true;
                 if (v.startsWith('месяц') && ot.startsWith('месяц')) return true;
                 if ((v === 'лет' || v.startsWith('год')) && (ot === 'лет' || ot.startsWith('год'))) return true;
                 if ((v.startsWith('дн') || v === 'день') && (ot.startsWith('дн') || ot === 'день')) return true;

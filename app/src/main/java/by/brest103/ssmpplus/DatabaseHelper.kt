@@ -361,11 +361,13 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "ssmp_plus.db
         liver: String = "НЕ УВЕЛИЧЕНА", urination: String = "НЕ НАРУШЕНО", stool: String = "НЕ НАРУШЕН",
         localStatus: String = "", ecgBefore: String = "Ритм синусовый, правильный, ЧСС 78 в мин. Острой очаговой патологии нет.",
         ecgAfter: String = "Без динамики.", attack: String = "КУПИРОВАН", effect: String = "УЛУЧШЕНИЕ",
-        callResult: String = "ОСТАВЛЕН НА МЕСТЕ", recommendedTherapy: String = ""
+        callResult: String = "ОСТАВЛЕН НА МЕСТЕ", recommendedTherapy: String = "",
+        allergy: String = "НЕТ"
+    ): BestCardSample { recommendedTherapy: String = ""
     ): BestCardSample {
         val json = JSONObject().apply {
             put("diagnosis", diagnosis); put("mkb", mkb); put("complaints", complaints); put("anamnesis", anamnesis)
-            put("pastDiseases", pastDiseases); put("allergy", "НЕТ"); put("generalState", generalState)
+            put("pastDiseases", pastDiseases); put("allergy", allergy); put("generalState", generalState)
             put("consciousness", consciousness); put("position", position)
             if (positionDescription.isNotEmpty()) put("positionDescription", positionDescription)
             put("behavior", behavior); put("glasgowScore", glasgowScore); put("bp", bp); put("bpAdapted", bpAdapted)
@@ -737,7 +739,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "ssmp_plus.db
                 "Острая аллергическая реакция (отек Квинке, генерализованная крапивница).",
                 "На отек губ и век, зудящую сыпь по всему телу.",
                 "Через 30 минут после еды/препарата появилась сыпь и отек лица. Дыхание свободное.",
-                "Аллергический дерматит", "Средней степени тяжести", bp = "120/75", pulse = "84", rash = "ДА",
+                "Аллергический дерматит", "Средней степени тяжести", bp = "120/75", pulse = "84", rash = "ДА", allergy = "ДА",
                 localStatus = "Плотный отек губ и параорбитальной клетчатки, уртикарная сыпь. Голос звучный, стридора нет."),
             makeSample(51, "Анафилактический шок", "[T78.2] Анафилактический шок неуточненный",
                 "Анафилактический шок, гемодинамический вариант, средней степени тяжести.",
@@ -745,7 +747,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "ssmp_plus.db
                 "Развился остро через 10 мин после приема препарата / укуса насекомого.",
                 "Аллергия в анамнезе", "Тяжелое", consciousness = "Приглушенное", position = "ПАССИВНОЕ", behavior = "ВОЗБУЖДЕННОЕ",
                 bp = "70/40", bpAdapted = "120/80", pulse = "118", rr = "24", temp = "36.4", sat = "91", gluc = "6.0",
-                skin = "Холодная, Влажная, Бледная", callResult = "ТРАНСПОРТИРОВАН В ОРГАНИЗАЦИЮ ЗДРАВООХРАНЕНИЯ",
+                skin = "Холодная, Влажная, Бледная", allergy = "ДА", callResult = "ТРАНСПОРТИРОВАН В ОРГАНИЗАЦИЮ ЗДРАВООХРАНЕНИЯ",
                 recommendedTherapy = "Адреналин 0.1% 0.3-0.5 мл в/м в бедро + NaCl 0.9% 500-1000 мл в/в струйно + Преднизолон 90-120 мг в/в + Супрастин/Димедрол, О2."),
             makeSample(52, "Острое алкогольное отравление", "[T51.0] Токсическое действие этанола",
                 "Острое бытовое отравление этанолом тяжелой степени.", "Сбор жалоб затруднен.",
@@ -778,7 +780,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "ssmp_plus.db
                 "ЗЧМТ: Сотрясение головного мозга. Ушиб мягких тканей головы.",
                 "На головную боль, головокружение, тошноту, боль в месте ушиба.",
                 "Час назад упал на улице, ударился затылком. Кратковременная потеря сознания, однократная рвота.",
-                "Отрицает", "Средней степени тяжести", bp = "125/80", bpAdapted = "120/80", pulse = "76", nystagmus = "ГОРИЗОНТАЛЬНЫЙ",
+                "Отрицает", "Средней степени тяжести", bp = "125/80", bpAdapted = "120/80", pulse = "76", gait = "НАРУШЕНА", nystagmus = "ГОРИЗОНТАЛЬНЫЙ",
                 localStatus = "В затылочной области припухлость 3х3 см, кожа цела. В позе Ромберга пошатывание, мелкоразмашистый горизонтальный нистагм.",
                 callResult = "ТРАНСПОРТИРОВАН В ОРГАНИЗАЦИЮ ЗДРАВООХРАНЕНИЯ"),
             makeSample(57, "Тяжелая ЧМТ / Ушиб головного мозга", "[S06.2] Диффузная травма головного мозга",
@@ -829,7 +831,29 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "ssmp_plus.db
                 "20 минут назад случайно пролил на руку кипяток.",
                 "Отрицает", "Средней степени тяжести", bp = "130/80", pulse = "88",
                 localStatus = "Яркая гиперемия, отек, эпидермальные пузыри с серозным содержимым на коже правого предплечья и кисти (около 4% ПТ).",
-                callResult = "ТРАНСПОРТИРОВАН В ОРГАНИЗАЦИЮ ЗДРАВООХРАНЕНИЯ")
+                callResult = "ТРАНСПОРТИРОВАН В ОРГАНИЗАЦИЮ ЗДРАВООХРАНЕНИЯ"),
+            makeSample(64, "🍷 Острая алкогольная интоксикация (легкая степень)", "[F10.0] Острая интоксикация, вызванная употреблением алкоголя",
+                "Острая алкогольная интоксикация легкой степени.",
+                "На головокружение, тошноту, шаткость при ходьбе, чувство опьянения.",
+                "Со слов пациента, накануне употреблял спиртное. Ухудшение состояния после употребления алкоголя.",
+                "Отрицает", "Удовлетворительное", "Ясное", "АКТИВНОЕ", behavior = "СПОКОЙНОЕ", glasgowScore = "15",
+                bp = "130/90", bpAdapted = "130/90", pulse = "84", rr = "16", temp = "36.6", sat = "98", gluc = "5.4",
+                heartSounds = "Ритмичные, Ясные", lungs = "Свободное, Везикулярное", skin = "Теплая, Влажная",
+                speech = "НАРУШЕНА", gait = "НАРУШЕНА", nystagmus = "НЕТ",
+                alcohol = "ДА", ecgBefore = "", ecgAfter = "", attack = "", effect = "",
+                callResult = "ОСТАВЛЕН НА МЕСТЕ",
+                recommendedTherapy = "Покой, наблюдение, контроль сознания и дыхания."),
+             makeSample(65, "Транспортировка в стационар", "[Z75] Проблемы, связанные с медицинским обеспечением и другой медицинской помощью",
+                "Межбольничный перевод пациента для дальнейшего лечения.",
+                "Не предъявляет.",
+                "Для дальнейшего лечения направлена в ",
+                "ИБС, АГ", "Средней степени тяжести", "Ясное", "АКТИВНОЕ", behavior = "СПОКОЙНОЕ", glasgowScore = "15",
+                bp = "120/80", bpAdapted = "120/80", pulse = "80", rr = "18", temp = "36.5", sat = "99", gluc = "",
+                heartSounds = "Ритмичные, Ясные", lungs = "Свободное, Везикулярное", skin = "Теплая, Нормальная",
+                speech = "СОХРАНЕНА", gait = "СВОБОДНАЯ", nystagmus = "НЕТ",
+                alcohol = "НЕТ", ecgBefore = "", ecgAfter = "", attack = "", effect = "БЕЗ ЭФФЕКТА",
+                callResult = "ТРАНСПОРТИРОВАН В ОРГАНИЗАЦИЮ ЗДРАВООХРАНЕНИЯ",
+                recommendedTherapy = "")
         )
     }
 }

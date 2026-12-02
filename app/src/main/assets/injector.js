@@ -612,7 +612,7 @@
         setValIfFound("шкала комы глазго (баллы)", "comaScale");
         setValIfFound("тонус мышц", "muscleTone");
         setValIfFound("патологические рефлексы", "pathologicalReflexes");
-        setValIfFound("менингиальные знаки", "meningealSymptoms");
+        setValIfFound(["менингеальные знаки", "менингиальные знаки"], "meningealSymptoms");
         setValIfFound("плегии, парезы", "plegia");
         setValIfFound("язык", "tongue");
         setValIfFound("слизистые", "mucosa");
@@ -1600,7 +1600,7 @@
             setAll(["шкала комы глазго (баллы)"], cleanVal(data.glasgowScore) || "15", false, true);
             setAll(["тонус мышц"], cleanVal(data.muscleTone) || "Нормальный", false, true);
             setAll(["патологические рефлексы"], cleanVal(data.pathologicalReflexes) || "Отрицательные", false, true);
-            setAll(["менингиальные знаки"], cleanVal(data.meningealSymptoms) || "Отрицательные", false, true);
+            setAll(["менингеальные знаки", "менингиальные знаки"], cleanVal(data.meningealSymptoms) || "Отрицательные", false, true);
             setAll(["плегии, парезы"], cleanVal(data.plegia) || "Нет", false, true);
             setAll(["язык"], cleanVal(data.tongue) || "Чистые", false, true);
             setAll(["слизистые"], cleanVal(data.mucous) || "Бледно-розовые", false, true);

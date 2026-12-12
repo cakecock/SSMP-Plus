@@ -2,7 +2,7 @@
 
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withContext\nimport org.json.JSONArray\nimport org.json.JSONObject
 
 /**
  * Repository class that provides a clean API over Room database.
@@ -184,9 +184,7 @@ class CardRepository(private val dao: CardDao) {
 
     // ===== Helpers =====
 
-    private fun cleanTemplateJson(rawJsonData: String): String = try {
-        import org.json.JSONObject
-        JSONObject(rawJsonData).apply {
+    private fun cleanTemplateJson(rawJsonData: String): String = try { JSONObject(rawJsonData).apply {
             listOf(
                 "fio", "birthDate", "age", "ageUnit", "gender",
                 "citizenship", "settlement", "street", "building", "flat",

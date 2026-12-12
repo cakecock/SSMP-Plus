@@ -30,7 +30,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.webkit.*
 import com.google.android.material.bottomsheet.*
 import kotlinx.coroutines.*
-import org.json.*\nimport kotlinx.coroutines.Dispatchers
+import org.json.*
+import kotlinx.coroutines.Dispatchers
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -660,13 +661,16 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 val msg = buildString {
-                    append("Текущая версия: v$localVerName\n")
+                    append("Текущая версия: v$localVerName
+")
                     append("Новая версия: ${relTitle.ifEmpty { tagName }}")
                     if (apkName.isNotEmpty()) {
                         append("Файл: $apkName${if (apkSizeMb.isNotEmpty()) " ($apkSizeMb)" else ""}")
                     }
                     if (notes.isNotEmpty()) {
-                        append("\nЧто нового:\n${notes.take(600)}")
+                        append("
+Что нового:
+${notes.take(600)}")
                     }
                 }
 
@@ -902,7 +906,8 @@ class MainActivity : AppCompatActivity() {
                 if (list.isEmpty()) {
                     setupAdapter(
                         lv,
-                        listOf("📭 Своих наборов пока нет.\nНажмите «➕ СОЗДАТЬ НАБОР ПРЕПАРАТОВ» — можно подтянуть позиции из открытой карты или выбрать из справочника сайта."),
+                        listOf("📭 Своих наборов пока нет.
+Нажмите «➕ СОЗДАТЬ НАБОР ПРЕПАРАТОВ» — можно подтянуть позиции из открытой карты или выбрать из справочника сайта."),
                         "#FAFAFA",
                         "#E0E0E0"
                     ) {}
@@ -975,16 +980,20 @@ class MainActivity : AppCompatActivity() {
 
         val formatted = try {
             val arr = JSONObject(preset.jsonData).optJSONArray("items") ?: JSONArray()
-            if (arr.length() == 0) "Список препаратов пуст." else (0 until arr.length()).joinToString("\n\n") { i ->
+            if (arr.length() == 0) "Список препаратов пуст." else (0 until arr.length()).joinToString("
+
+") { i ->
                 val o = arr.getJSONObject(i)
                 val nm = o.optString("name")
                 val qt = o.optString("qty").ifEmpty { "1" }
                 val rt = o.optString("route")
                 val nt = o.optString("note")
                 buildString {
-                    append("${i + 1}. $nm\n   • Количество: $qt")
+                    append("${i + 1}. $nm
+   • Количество: $qt")
                     if (rt.isNotEmpty() && !rt.contains("не определен")) append(" | Путь: $rt")
-                    if (nt.isNotEmpty()) append("\n   • Примечание: $nt")
+                    if (nt.isNotEmpty()) append("
+   • Примечание: $nt")
                 }
             }
         } catch (_: Exception) { "Ошибка чтения набора" }
@@ -1604,11 +1613,14 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 val summary = StringBuilder().apply {
-                    append("👤 Пациент: ${fio.ifEmpty { "—" }} (${ageStr.ifEmpty { "?" }}, ${gender.ifEmpty { "?" }})\n")
+                    append("👤 Пациент: ${fio.ifEmpty { "—" }} (${ageStr.ifEmpty { "?" }}, ${gender.ifEmpty { "?" }})
+")
                     append("📋 Диагноз: ${diagnosis.ifEmpty { "—" }}")
                     append("🏷️ МКБ-10: ${mkbFull.ifEmpty { "—" }}")
-                    append("🩺 Состояние: ${generalState.ifEmpty { "—" }} | Сознание: ${consciousness.ifEmpty { "—" }} (ШКГ ${glasgowStr.ifEmpty { "—" }})\n")
-                    append("❤️ АД: ${if (sysBp != null && diaBp != null) "$sysBp/$diaBp" else "—"} | 💓 ЧСС: ${pulseStr.ifEmpty { "—" }} | 🫁 ЧДД: ${rrStr.ifEmpty { "—" }} | SpO₂: ${satStr.ifEmpty { "—" }}% | 🌡️ ${tempStr.ifEmpty { "—" }}°C\n")
+                    append("🩺 Состояние: ${generalState.ifEmpty { "—" }} | Сознание: ${consciousness.ifEmpty { "—" }} (ШКГ ${glasgowStr.ifEmpty { "—" }})
+")
+                    append("❤️ АД: ${if (sysBp != null && diaBp != null) "$sysBp/$diaBp" else "—"} | 💓 ЧСС: ${pulseStr.ifEmpty { "—" }} | 🫁 ЧДД: ${rrStr.ifEmpty { "—" }} | SpO₂: ${satStr.ifEmpty { "—" }}% | 🌡️ ${tempStr.ifEmpty { "—" }}°C
+")
                     append("✍️ Устное согласие: ${if (consent) "ДА ✅" else "НЕТ / не отмечено"}")
                 }.toString()
 
@@ -1628,9 +1640,12 @@ class MainActivity : AppCompatActivity() {
             else -> "#2E7D32"
         }
         val bannerText = when {
-            errors.isEmpty() && warnings.isEmpty() -> "✅ Карта заполнена грамотно!\nПропусков и нестыковок не найдено."
-            errors.isEmpty() -> "⚠️ Критичных пропусков нет\nНайдено рекомендаций: ${warnings.size}"
-            else -> "🔴 Найдены пропуски перед сдачей\nКритичных: ${errors.size} | Рекомендаций: ${warnings.size}"
+            errors.isEmpty() && warnings.isEmpty() -> "✅ Карта заполнена грамотно!
+Пропусков и нестыковок не найдено."
+            errors.isEmpty() -> "⚠️ Критичных пропусков нет
+Найдено рекомендаций: ${warnings.size}"
+            else -> "🔴 Найдены пропуски перед сдачей
+Критичных: ${errors.size} | Рекомендаций: ${warnings.size}"
         }
         root.addView(TextView(this).apply {
             text = bannerText; textSize = 14.5f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE); gravity = Gravity.CENTER
@@ -2742,7 +2757,8 @@ class MainActivity : AppCompatActivity() {
         StringBuilder().apply {
             fun add(label: String, key: String, suf: String = "") {
                 val v = cleanJsonVal(j.opt(key))
-                if (v.isNotEmpty()) append("$label: $v$suf\n")
+                if (v.isNotEmpty()) append("$label: $v$suf
+")
             }
             add("🎂 Родился", "birthDate")
             add("⏳ Возраст", "age", " ${cleanJsonVal(j.opt("ageUnit"))}".trimEnd())
@@ -2752,18 +2768,27 @@ class MainActivity : AppCompatActivity() {
             add("🚨 Повод", "callReason")
             add("🏥 АПО", "apo")
 
-            append("\n📋 ДИАГНОЗ:\n• ${cleanJsonVal(j.opt("diagnosis"))}")
+            append("
+📋 ДИАГНОЗ:
+• ${cleanJsonVal(j.opt("diagnosis"))}")
             add("• Код МКБ", "mkb")
             val th = cleanJsonVal(j.opt("recommendedTherapy"))
-            if (th.isNotEmpty()) append("\n💊 ПРОТОКОЛЬНАЯ ТЕРАПИЯ (подсказка):\n$th\n")
+            if (th.isNotEmpty()) append("
+💊 ПРОТОКОЛЬНАЯ ТЕРАПИЯ (подсказка):
+$th
+")
 
             if (cleanJsonVal(j.opt("ecgBefore")).isNotEmpty() || cleanJsonVal(j.opt("ecgAfter")).isNotEmpty()) {
-                append("\n📈 ЭКГ:\n")
+                append("
+📈 ЭКГ:
+")
                 add("• До помощи", "ecgBefore")
                 add("• После помощи", "ecgAfter")
             }
 
-            append("\n🩺 ОБЪЕКТИВНО:\n")
+            append("
+🩺 ОБЪЕКТИВНО:
+")
             add("• Состояние", "generalState")
             add("• Сознание", "consciousness")
             val pDesc = cleanJsonVal(j.opt("positionDescription"))
@@ -2771,9 +2796,11 @@ class MainActivity : AppCompatActivity() {
             add("• Поведение", "behavior")
             add("• Глазго", "glasgowScore", " б")
             val bpAd = cleanBpString(j.optString("bpAdapted"))
-            if (bpAd.isNotEmpty()) append("• Привычное АД: $bpAd\n")
+            if (bpAd.isNotEmpty()) append("• Привычное АД: $bpAd
+")
             val bp = cleanBpString(j.optString("bp"))
-            if (bp.isNotEmpty()) append("• АД на вызове: $bp\n")
+            if (bp.isNotEmpty()) append("• АД на вызове: $bp
+")
             add("• Пульс", "pulse", " уд/мин")
             add("• ЧДД", "rr", " в мин")
             add("• SpO2", "saturation", "%")
@@ -2809,16 +2836,25 @@ class MainActivity : AppCompatActivity() {
             add("• Запах ацетона", "acetone")
             add("• Локально", "localStatus")
 
-            if (cleanJsonVal(j.opt("complaints")).isNotEmpty()) append("\n🗣️ Жалобы:\n${cleanJsonVal(j.opt("complaints"))}")
-            if (cleanJsonVal(j.opt("anamnesis")).isNotEmpty()) append("\n📖 Анамнез:\n${cleanJsonVal(j.opt("anamnesis"))}")
-            if (cleanJsonVal(j.opt("pastDiseases")).isNotEmpty()) append("\n🩹 Перенесенные: ${cleanJsonVal(j.opt("pastDiseases"))}")
+            if (cleanJsonVal(j.opt("complaints")).isNotEmpty()) append("
+🗣️ Жалобы:
+${cleanJsonVal(j.opt("complaints"))}")
+            if (cleanJsonVal(j.opt("anamnesis")).isNotEmpty()) append("
+📖 Анамнез:
+${cleanJsonVal(j.opt("anamnesis"))}")
+            if (cleanJsonVal(j.opt("pastDiseases")).isNotEmpty()) append("
+🩹 Перенесенные: ${cleanJsonVal(j.opt("pastDiseases"))}")
             add("⚠️ Аллергия", "allergy")
 
             val meds = cleanMedicationsString(j.optString("medications"))
             if (meds.isNotEmpty() || cleanJsonVal(j.opt("attack")).isNotEmpty() || cleanJsonVal(j.opt("therapyEffect")).isNotEmpty() || cleanJsonVal(j.opt("callResult")).isNotEmpty()) {
-                append("\n💉 ОКАЗАННАЯ ПОМОЩЬ:\n")
+                append("
+💉 ОКАЗАННАЯ ПОМОЩЬ:
+")
                 add("• Помощь", "medHelp")
-                if (meds.isNotEmpty()) append("• Препараты:\n• $meds\n")
+                if (meds.isNotEmpty()) append("• Препараты:
+• $meds
+")
                 add("• Приступ", "attack")
                 add("• Эффект", "therapyEffect")
                 add("• Итог", "callResult")
@@ -2879,7 +2915,8 @@ class MainActivity : AppCompatActivity() {
                     val unit = (medObj?.optJSONObject("type") ?: medObj?.optJSONObject("unitsType") ?: m.optJSONObject("unit") ?: m.optJSONObject("measurement"))?.let { it.optString("name").ifEmpty { it.optString("type") }.replace("null", "").trim() } ?: ""
                     val way = (m.optJSONObject("routeDict") ?: m.optJSONObject("wayOfAdministration") ?: m.optJSONObject("way") ?: m.optJSONObject("route"))?.let { it.optString("display").ifEmpty { it.optString("type") }.ifEmpty { it.optString("name") }.replace("null", "").trim() } ?: ""
                     if (name.isEmpty()) null else "$name${listOf(cnt, unit).filter { it.isNotEmpty() }.joinToString(" ").let { if (it.isNotEmpty()) " — $it" else "" }}${if (way.isNotEmpty() && !way.contains("не определен")) " [$way]" else ""}"
-                }.joinToString(";\n• ")
+                }.joinToString(";
+• ")
             }
 
             val complaints = cleanJsonVal(raw.opt("complaints"))

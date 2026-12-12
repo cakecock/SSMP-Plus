@@ -44,7 +44,7 @@ data class MkbCodeItem(val code: String, val name: String, val letter: String)
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
-    private lateinit var cardRepository: CardRepository
+    private lateinit var dbHelper: DatabaseHelper
     private var backPressedTime: Long = 0
     private var mkbLoadJob: Job? = null
 
@@ -661,16 +661,13 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 val msg = buildString {
-                    append("Текущая версия: v$localVerName
-")
-                    append("Новая версия: ${relTitle.ifEmpty { tagName }}")
+                    append("Текущая версия: v$localVerName\n")
+                    append("Новая версия: ${relTitle.ifEmpty { tagName }}\n")
                     if (apkName.isNotEmpty()) {
-                        append("Файл: $apkName${if (apkSizeMb.isNotEmpty()) " ($apkSizeMb)" else ""}")
+                        append("Файл: $apkName${if (apkSizeMb.isNotEmpty()) " ($apkSizeMb)" else ""}\n")
                     }
                     if (notes.isNotEmpty()) {
-                        append("
-Что нового:
-${notes.take(600)}")
+                        append("\nЧто нового:\n${notes.take(600)}")
                     }
                 }
 
@@ -906,15 +903,14 @@ ${notes.take(600)}")
                 if (list.isEmpty()) {
                     setupAdapter(
                         lv,
-                        listOf("📭 Своих наборов пока нет.
-Нажмите «➕ СОЗДАТЬ НАБОР ПРЕПАРАТОВ» — можно подтянуть позиции из открытой карты или выбрать из справочника сайта."),
+                        listOf("📭 Своих наборов пока нет.\nНажмите «➕ СОЗДАТЬ НАБОР ПРЕПАРАТОВ» — можно подтянуть позиции из открытой карты или выбрать из справочника сайта."),
                         "#FAFAFA",
                         "#E0E0E0"
                     ) {}
                 } else {
                     setupAdapter(
                         lv,
-                        list.map { "${if (it.isCustom) "📌" else "⭐"} ${it.title}💊 ${it.itemsSummary.ifEmpty { "Пустой набор" }}" },
+                        list.map { "${if (it.isCustom) "📌" else "⭐"} ${it.title}\n💊 ${it.itemsSummary.ifEmpty { "Пустой набор" }}" },
                         "#FAF5FF",
                         "#E1BEE7"
                     ) { pos ->
@@ -980,20 +976,16 @@ ${notes.take(600)}")
 
         val formatted = try {
             val arr = JSONObject(preset.jsonData).optJSONArray("items") ?: JSONArray()
-            if (arr.length() == 0) "Список препаратов пуст." else (0 until arr.length()).joinToString("
-
-") { i ->
+            if (arr.length() == 0) "Список препаратов пуст." else (0 until arr.length()).joinToString("\n\n") { i ->
                 val o = arr.getJSONObject(i)
                 val nm = o.optString("name")
                 val qt = o.optString("qty").ifEmpty { "1" }
                 val rt = o.optString("route")
                 val nt = o.optString("note")
                 buildString {
-                    append("${i + 1}. $nm
-   • Количество: $qt")
+                    append("${i + 1}. $nm\n   • Количество: $qt")
                     if (rt.isNotEmpty() && !rt.contains("не определен")) append(" | Путь: $rt")
-                    if (nt.isNotEmpty()) append("
-   • Примечание: $nt")
+                    if (nt.isNotEmpty()) append("\n   • Примечание: $nt")
                 }
             }
         } catch (_: Exception) { "Ошибка чтения набора" }
@@ -1613,14 +1605,11 @@ ${notes.take(600)}")
                 }
 
                 val summary = StringBuilder().apply {
-                    append("👤 Пациент: ${fio.ifEmpty { "—" }} (${ageStr.ifEmpty { "?" }}, ${gender.ifEmpty { "?" }})
-")
-                    append("📋 Диагноз: ${diagnosis.ifEmpty { "—" }}")
-                    append("🏷️ МКБ-10: ${mkbFull.ifEmpty { "—" }}")
-                    append("🩺 Состояние: ${generalState.ifEmpty { "—" }} | Сознание: ${consciousness.ifEmpty { "—" }} (ШКГ ${glasgowStr.ifEmpty { "—" }})
-")
-                    append("❤️ АД: ${if (sysBp != null && diaBp != null) "$sysBp/$diaBp" else "—"} | 💓 ЧСС: ${pulseStr.ifEmpty { "—" }} | 🫁 ЧДД: ${rrStr.ifEmpty { "—" }} | SpO₂: ${satStr.ifEmpty { "—" }}% | 🌡️ ${tempStr.ifEmpty { "—" }}°C
-")
+                    append("👤 Пациент: ${fio.ifEmpty { "—" }} (${ageStr.ifEmpty { "?" }}, ${gender.ifEmpty { "?" }})\n")
+                    append("📋 Диагноз: ${diagnosis.ifEmpty { "—" }}\n")
+                    append("🏷️ МКБ-10: ${mkbFull.ifEmpty { "—" }}\n")
+                    append("🩺 Состояние: ${generalState.ifEmpty { "—" }} | Сознание: ${consciousness.ifEmpty { "—" }} (ШКГ ${glasgowStr.ifEmpty { "—" }})\n")
+                    append("❤️ АД: ${if (sysBp != null && diaBp != null) "$sysBp/$diaBp" else "—"} | 💓 ЧСС: ${pulseStr.ifEmpty { "—" }} | 🫁 ЧДД: ${rrStr.ifEmpty { "—" }} | SpO₂: ${satStr.ifEmpty { "—" }}% | 🌡️ ${tempStr.ifEmpty { "—" }}°C\n")
                     append("✍️ Устное согласие: ${if (consent) "ДА ✅" else "НЕТ / не отмечено"}")
                 }.toString()
 
@@ -1640,12 +1629,9 @@ ${notes.take(600)}")
             else -> "#2E7D32"
         }
         val bannerText = when {
-            errors.isEmpty() && warnings.isEmpty() -> "✅ Карта заполнена грамотно!
-Пропусков и нестыковок не найдено."
-            errors.isEmpty() -> "⚠️ Критичных пропусков нет
-Найдено рекомендаций: ${warnings.size}"
-            else -> "🔴 Найдены пропуски перед сдачей
-Критичных: ${errors.size} | Рекомендаций: ${warnings.size}"
+            errors.isEmpty() && warnings.isEmpty() -> "✅ Карта заполнена грамотно!\nПропусков и нестыковок не найдено."
+            errors.isEmpty() -> "⚠️ Критичных пропусков нет\nНайдено рекомендаций: ${warnings.size}"
+            else -> "🔴 Найдены пропуски перед сдачей\nКритичных: ${errors.size} | Рекомендаций: ${warnings.size}"
         }
         root.addView(TextView(this).apply {
             text = bannerText; textSize = 14.5f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE); gravity = Gravity.CENTER
@@ -2450,14 +2436,14 @@ ${notes.take(600)}")
                     val list = cardRepository.searchCustomTemplates(q)
                     withContext(Dispatchers.Main) {
                         if (q.isEmpty()) t1.text = "⭐ Образцы (${list.size})"
-                        setupAdapter(lv, list.map { "${if (it.isCustom) "📌" else "⭐"} ${it.title}📋 ${it.mkb}" }, "#FFFDE7", "#FFE082") { pos ->
+                        setupAdapter(lv, list.map { "${if (it.isCustom) "📌" else "⭐"} ${it.title}\n📋 ${it.mkb}" }, "#FFFDE7", "#FFE082") { pos ->
                             bs.dismiss(); webView.evaluateJavascript("setAndApplyAutofill(${JSONObject.quote(list[pos].jsonData)});", null); toast("⚡ Заполнен: ${list[pos].title}")
                         }
                     }
                 } else {
                     val list = cardRepository.searchPatientSummaries(q)
                     withContext(Dispatchers.Main) {
-                        setupAdapter(lv, list.map { "👤 ${it.fio.uppercase()}📋 ${it.lastReason}" }, "#F0F8FF", "#BBDEFB") { pos ->
+                        setupAdapter(lv, list.map { "👤 ${it.fio.uppercase()}\n📋 ${it.lastReason}" }, "#F0F8FF", "#BBDEFB") { pos ->
                             bs.dismiss()
                             lifecycleScope.launch(Dispatchers.IO) {
                                 cardRepository.getBestCardForPatient(list[pos].fio)?.let { c ->
@@ -2570,12 +2556,12 @@ ${notes.take(600)}")
                 val list = cardRepository.searchCustomTemplates(q)
                 withContext(Dispatchers.Main) {
                     if (q.isEmpty()) titleTv?.text = "⭐ Образцы карт (${list.size} шаблонов)"
-                    setupAdapter(lv, list.map { "${if (it.isCustom) "📌" else "⭐"} ${it.title}📋 ${it.mkb}" }, "#FFFDE7", "#FFE082") { pos -> bs.dismiss(); showTemplatePreview(list[pos]) }
+                    setupAdapter(lv, list.map { "${if (it.isCustom) "📌" else "⭐"} ${it.title}\n📋 ${it.mkb}" }, "#FFFDE7", "#FFE082") { pos -> bs.dismiss(); showTemplatePreview(list[pos]) }
                 }
             } else {
                 val list = cardRepository.searchPatientSummaries(q)
                 withContext(Dispatchers.Main) {
-                    setupAdapter(lv, list.map { "👤 ${it.fio.uppercase()}${if (it.callCount > 1) " [${it.callCount}]" else ""}Сохранено: ${sdf.format(Date(it.lastTimestamp))}• ${it.lastReason}" }, "#F7FAFA", "#E0EAEA") { pos -> bs.dismiss(); showPatientHistory(list[pos].fio) }
+                    setupAdapter(lv, list.map { "👤 ${it.fio.uppercase()}${if (it.callCount > 1) " [${it.callCount}]" else ""}\nСохранено: ${sdf.format(Date(it.lastTimestamp))}\n• ${it.lastReason}" }, "#F7FAFA", "#E0EAEA") { pos -> bs.dismiss(); showPatientHistory(list[pos].fio) }
                 }
             }
         }
@@ -2757,8 +2743,7 @@ ${notes.take(600)}")
         StringBuilder().apply {
             fun add(label: String, key: String, suf: String = "") {
                 val v = cleanJsonVal(j.opt(key))
-                if (v.isNotEmpty()) append("$label: $v$suf
-")
+                if (v.isNotEmpty()) append("$label: $v$suf\n")
             }
             add("🎂 Родился", "birthDate")
             add("⏳ Возраст", "age", " ${cleanJsonVal(j.opt("ageUnit"))}".trimEnd())
@@ -2768,27 +2753,18 @@ ${notes.take(600)}")
             add("🚨 Повод", "callReason")
             add("🏥 АПО", "apo")
 
-            append("
-📋 ДИАГНОЗ:
-• ${cleanJsonVal(j.opt("diagnosis"))}")
+            append("\n📋 ДИАГНОЗ:\n• ${cleanJsonVal(j.opt("diagnosis"))}\n")
             add("• Код МКБ", "mkb")
             val th = cleanJsonVal(j.opt("recommendedTherapy"))
-            if (th.isNotEmpty()) append("
-💊 ПРОТОКОЛЬНАЯ ТЕРАПИЯ (подсказка):
-$th
-")
+            if (th.isNotEmpty()) append("\n💊 ПРОТОКОЛЬНАЯ ТЕРАПИЯ (подсказка):\n$th\n")
 
             if (cleanJsonVal(j.opt("ecgBefore")).isNotEmpty() || cleanJsonVal(j.opt("ecgAfter")).isNotEmpty()) {
-                append("
-📈 ЭКГ:
-")
+                append("\n📈 ЭКГ:\n")
                 add("• До помощи", "ecgBefore")
                 add("• После помощи", "ecgAfter")
             }
 
-            append("
-🩺 ОБЪЕКТИВНО:
-")
+            append("\n🩺 ОБЪЕКТИВНО:\n")
             add("• Состояние", "generalState")
             add("• Сознание", "consciousness")
             val pDesc = cleanJsonVal(j.opt("positionDescription"))
@@ -2796,11 +2772,9 @@ $th
             add("• Поведение", "behavior")
             add("• Глазго", "glasgowScore", " б")
             val bpAd = cleanBpString(j.optString("bpAdapted"))
-            if (bpAd.isNotEmpty()) append("• Привычное АД: $bpAd
-")
+            if (bpAd.isNotEmpty()) append("• Привычное АД: $bpAd\n")
             val bp = cleanBpString(j.optString("bp"))
-            if (bp.isNotEmpty()) append("• АД на вызове: $bp
-")
+            if (bp.isNotEmpty()) append("• АД на вызове: $bp\n")
             add("• Пульс", "pulse", " уд/мин")
             add("• ЧДД", "rr", " в мин")
             add("• SpO2", "saturation", "%")
@@ -2836,25 +2810,16 @@ $th
             add("• Запах ацетона", "acetone")
             add("• Локально", "localStatus")
 
-            if (cleanJsonVal(j.opt("complaints")).isNotEmpty()) append("
-🗣️ Жалобы:
-${cleanJsonVal(j.opt("complaints"))}")
-            if (cleanJsonVal(j.opt("anamnesis")).isNotEmpty()) append("
-📖 Анамнез:
-${cleanJsonVal(j.opt("anamnesis"))}")
-            if (cleanJsonVal(j.opt("pastDiseases")).isNotEmpty()) append("
-🩹 Перенесенные: ${cleanJsonVal(j.opt("pastDiseases"))}")
+            if (cleanJsonVal(j.opt("complaints")).isNotEmpty()) append("\n🗣️ Жалобы:\n${cleanJsonVal(j.opt("complaints"))}\n")
+            if (cleanJsonVal(j.opt("anamnesis")).isNotEmpty()) append("\n📖 Анамнез:\n${cleanJsonVal(j.opt("anamnesis"))}\n")
+            if (cleanJsonVal(j.opt("pastDiseases")).isNotEmpty()) append("\n🩹 Перенесенные: ${cleanJsonVal(j.opt("pastDiseases"))}\n")
             add("⚠️ Аллергия", "allergy")
 
             val meds = cleanMedicationsString(j.optString("medications"))
             if (meds.isNotEmpty() || cleanJsonVal(j.opt("attack")).isNotEmpty() || cleanJsonVal(j.opt("therapyEffect")).isNotEmpty() || cleanJsonVal(j.opt("callResult")).isNotEmpty()) {
-                append("
-💉 ОКАЗАННАЯ ПОМОЩЬ:
-")
+                append("\n💉 ОКАЗАННАЯ ПОМОЩЬ:\n")
                 add("• Помощь", "medHelp")
-                if (meds.isNotEmpty()) append("• Препараты:
-• $meds
-")
+                if (meds.isNotEmpty()) append("• Препараты:\n• $meds\n")
                 add("• Приступ", "attack")
                 add("• Эффект", "therapyEffect")
                 add("• Итог", "callResult")
@@ -2915,8 +2880,7 @@ ${cleanJsonVal(j.opt("anamnesis"))}")
                     val unit = (medObj?.optJSONObject("type") ?: medObj?.optJSONObject("unitsType") ?: m.optJSONObject("unit") ?: m.optJSONObject("measurement"))?.let { it.optString("name").ifEmpty { it.optString("type") }.replace("null", "").trim() } ?: ""
                     val way = (m.optJSONObject("routeDict") ?: m.optJSONObject("wayOfAdministration") ?: m.optJSONObject("way") ?: m.optJSONObject("route"))?.let { it.optString("display").ifEmpty { it.optString("type") }.ifEmpty { it.optString("name") }.replace("null", "").trim() } ?: ""
                     if (name.isEmpty()) null else "$name${listOf(cnt, unit).filter { it.isNotEmpty() }.joinToString(" ").let { if (it.isNotEmpty()) " — $it" else "" }}${if (way.isNotEmpty() && !way.contains("не определен")) " [$way]" else ""}"
-                }.joinToString(";
-• ")
+                }.joinToString(";\n• ")
             }
 
             val complaints = cleanJsonVal(raw.opt("complaints"))
@@ -3125,5 +3089,4 @@ ${cleanJsonVal(j.opt("anamnesis"))}")
             }
         }
     }
-}
 }

@@ -1,9 +1,13 @@
 ﻿import java.io.File
 
-plugins {\n    id("com.android.application")\n    id("org.jetbrains.kotlin.android")\n    id("org.jetbrains.kotlin.kapt")\n}
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.kapt")
+}
 
 val vCode = project.findProperty("appVersionCode")?.toString()?.toIntOrNull() ?: 1
-val vName = project.findProperty("appVersionName")?.toString() ?: "3.10.0"
+val vName = project.findProperty("appVersionName")?.toString() ?: "3.10.18"
 
 android {
     namespace = "by.brest103.ssmpplus"
@@ -17,7 +21,7 @@ android {
         versionName = vName
     }
 
-        signingConfigs {
+    signingConfigs {
         create("release") {
             val keystoreFile = File(rootDir, "ssmp-release.jks")
             val storePass = System.getenv("KEYSTORE_PASSWORD").orEmpty()

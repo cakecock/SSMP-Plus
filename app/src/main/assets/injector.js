@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
     if (!location.hostname.endsWith('103brest.by')) return;
 
     window.lastLoadedApiCard = window.lastLoadedApiCard || null;
@@ -1035,6 +1035,11 @@
 
         const activeTabBefore = Array.from(document.querySelectorAll('[role="tab"], button'))
             .find(b => b.getBoundingClientRect().top < 140 && (b.getAttribute('aria-selected') === 'true' || b.className.includes('Mui-selected')));
+        // Helper: get value from data only if not null/undefined (empty string = skip field)
+        function getDataVal(key, defaultVal) {
+            const v = data[key];
+            return (v === null || v === undefined) ? defaultVal : v;
+        }
 
         if (activeTabBefore && (activeTabBefore.innerText || '').toUpperCase().includes('ЗАКЛЮЧЕНИЕ')) {
             return;
@@ -1608,8 +1613,8 @@
             setAll(["язык"], cleanVal(data.tongue) || "Чистые", false, true);
             setAll(["слизистые"], cleanVal(data.mucous) || "Бледно-розовые", false, true);
 
-            clickButtonInRow(["положение"], data.position || "АКТИВНОЕ");
-            clickButtonInRow(["поведение"], data.behavior || "СПОКОЙНОЕ");
+            clickButtonInRow(["положение"], getDataVal("position", "АКТИВНОЕ"));
+            clickButtonInRow(["поведение"], getDataVal("behavior", "СПОКОЙНОЕ"));
             if (data.pupils) {
                 clickButtonInRow(["зрачки"], [data.pupils, data.pupils.replace("АНИЗОКОРИЯ", "АНИЗОКАРИЯ")]);
             } else {
@@ -1620,25 +1625,25 @@
                         .forEach(b => b.click());
                 }
             }
-            clickButtonInRow(["речь"], data.speech || "СОХРАНЕНА");
-            clickButtonInRow(["лицо"], data.face || "СИММЕТРИЧНОЕ");
-            clickButtonInRow(["походка"], data.gait || "СВОБОДНАЯ");
-            clickButtonInRow(["нистагм"], data.nystagmus || "НЕТ");
-            clickButtonInRow(["печень"], data.liver || "НЕ УВЕЛИЧЕНА");
-            clickButtonInRow(["мочеиспускание"], data.urination || "НЕ НАРУШЕНО");
-            clickButtonInRow(["стул"], data.stool || "НЕ НАРУШЕН");
+            clickButtonInRow(["речь"], getDataVal("speech", "СОХРАНЕНА"));
+            clickButtonInRow(["лицо"], getDataVal("face", "СИММЕТРИЧНОЕ"));
+            clickButtonInRow(["походка"], getDataVal("gait", "СВОБОДНАЯ"));
+            clickButtonInRow(["нистагм"], getDataVal("nystagmus", "НЕТ"));
+            clickButtonInRow(["печень"], getDataVal("liver", "НЕ УВЕЛИЧЕНА"));
+            clickButtonInRow(["мочеиспускание"], getDataVal("urination", "НЕ НАРУШЕНО"));
+            clickButtonInRow(["стул"], getDataVal("stool", "НЕ НАРУШЕН"));
 
-            clickButtonInRow(["аллергия"], data.allergy || "НЕТ");
-            clickButtonInRow(["реакция на свет"], data.lightReaction || "ДА");
-            clickButtonInRow(["высыпания"], data.rash || "НЕТ");
-            clickButtonInRow(["пульс, ударов в минуту"], data.pulseExists || (data.pulse === "0" ? "НЕТ" : "ДА"));
-            clickButtonInRow(["асцит"], data.ascites || "НЕТ");
-            clickButtonInRow(["периферические отеки"], data.edema || "НЕТ");
+            clickButtonInRow(["аллергия"], getDataVal("allergy", "НЕТ"));
+            clickButtonInRow(["реакция на свет"], getDataVal("lightReaction", "ДА"));
+            clickButtonInRow(["высыпания"], getDataVal("rash", "НЕТ"));
+            clickButtonInRow(["пульс, ударов в минуту"], getDataVal("pulseExists", (data.pulse === "0" ? "НЕТ" : "ДА")));
+            clickButtonInRow(["асцит"], getDataVal("ascites", "НЕТ"));
+            clickButtonInRow(["периферические отеки"], getDataVal("edema", "НЕТ"));
 
-            clickButtonInRow(["запах алкоголя"], data.alcohol || "НЕТ");
-            clickButtonInRow(["запах ацетона"], data.acetone || "НЕТ");
-            clickButtonInRow(["симптомы раздражения брюшины"], data.peritoneal || "НЕТ");
-            clickButtonInRow(["перистальтика"], data.peristalsis || "ДА");
+            clickButtonInRow(["запах алкоголя"], getDataVal("alcohol", "НЕТ"));
+            clickButtonInRow(["запах ацетона"], getDataVal("acetone", "НЕТ"));
+            clickButtonInRow(["симптомы раздражения брюшины"], getDataVal("peritoneal", "НЕТ"));
+            clickButtonInRow(["перистальтика"], getDataVal("peristalsis", "ДА"));
             clickButtonInRow(["получено устное согласие на простое медицинское вмешательство", "получено устное согласие"], "ДА");
 
             await new Promise(r => setTimeout(r, 50));

@@ -30,7 +30,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.webkit.*
 import com.google.android.material.bottomsheet.*
 import kotlinx.coroutines.*
-import org.json.*
+import org.json.*\nimport kotlinx.coroutines.Dispatchers
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -43,7 +43,7 @@ data class MkbCodeItem(val code: String, val name: String, val letter: String)
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
-    private lateinit var dbHelper: DatabaseHelper
+    private lateinit var cardRepository: CardRepository
     private var backPressedTime: Long = 0
     private var mkbLoadJob: Job? = null
 
@@ -195,7 +195,7 @@ class MainActivity : AppCompatActivity() {
         uri?.let {
             lifecycleScope.launch(Dispatchers.IO) {
                 try {
-                    val data = dbHelper.exportDatabaseToJson()
+                    val data = cardRepository.exportDatabase()
                     contentResolver.openOutputStream(it)?.use { out -> out.write(data.toByteArray(Charsets.UTF_8)) }
                     withContext(Dispatchers.Main) { toast("📤 База экспортирована!") }
                 } catch (e: Exception) { withContext(Dispatchers.Main) { toast("Ошибка экспорта: ${e.message}") } }
@@ -208,7 +208,7 @@ class MainActivity : AppCompatActivity() {
             lifecycleScope.launch(Dispatchers.IO) {
                 try {
                     val json = contentResolver.openInputStream(it)?.bufferedReader()?.use { r -> r.readText() } ?: ""
-                    val count = dbHelper.importDatabaseFromJson(json)
+                    val count = cardRepository.importDatabase(json)
                     withContext(Dispatchers.Main) { toast("📥 Импортировано новых записей: $count") }
                 } catch (e: Exception) { withContext(Dispatchers.Main) { toast("Ошибка импорта файла") } }
             }
@@ -293,7 +293,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        dbHelper = DatabaseHelper(this)
+        cardRepository = CardRepository.create(this)
         webView = findViewById(R.id.webView)
         loadCachedSiteMkb()
         mkbLoadJob = loadFullMkbAsync()
@@ -456,9 +456,7 @@ class MainActivity : AppCompatActivity() {
             webView.destroy()
         }
         try { CookieManager.getInstance().flush() } catch (_: Exception) {}
-        if (::dbHelper.isInitialized) {
-            dbHelper.close()
-        }
+        if (::cardRepository.isInitialized) {            // CardRepository does not need explicit close        }
         super.onDestroy()
     }
 
@@ -899,7 +897,7 @@ class MainActivity : AppCompatActivity() {
         val lv = makeListView(root)
 
         fun run(q: String) = lifecycleScope.launch(Dispatchers.IO) {
-            val list = dbHelper.searchMedPresets(q)
+            val list = cardRepository.searchMedPresets(q)
             withContext(Dispatchers.Main) {
                 if (list.isEmpty()) {
                     setupAdapter(
@@ -965,7 +963,7 @@ class MainActivity : AppCompatActivity() {
                 setOnClickListener {
                     AlertDialog.Builder(this@MainActivity).setTitle("Удалить набор препаратов?").setPositiveButton("Удалить") { _, _ ->
                         lifecycleScope.launch(Dispatchers.IO) {
-                            if (dbHelper.deleteMedPreset(preset.id)) {
+                            if (cardRepository.deleteMedPreset(preset.id)) {
                                 withContext(Dispatchers.Main) { toast("Удалено"); bs.dismiss(); openMedPresetsSheet() }
                             }
                         }
@@ -1442,8 +1440,8 @@ class MainActivity : AppCompatActivity() {
                 }.toString()
 
                 lifecycleScope.launch(Dispatchers.IO) {
-                    if (editingId != null) dbHelper.updateMedPreset(editingId, t, payload)
-                    else dbHelper.saveMedPreset(t, payload)
+                    if (editingId != null) cardRepository.updateMedPreset(editingId, t, payload)
+                    else cardRepository.saveMedPreset(t, payload)
                     withContext(Dispatchers.Main) {
                         toast(if (isEdit) "✏️ Набор «$t» обновлён!" else "💊 Набор «$t» сохранён!")
                         bs.dismiss()
@@ -2329,9 +2327,9 @@ class MainActivity : AppCompatActivity() {
                 val finalData = JSONObject(state.toString())
                 lifecycleScope.launch(Dispatchers.IO) {
                     if (editingId != null) {
-                        dbHelper.updateCustomTemplate(editingId, t, finalData.toString())
+                        cardRepository.updateCustomTemplate(editingId, t, finalData.toString())
                     } else {
-                        dbHelper.saveCustomTemplate(t, finalData.toString())
+                        cardRepository.saveCustomTemplate(t, finalData.toString())
                     }
                     withContext(Dispatchers.Main) {
                         toast(if (isEdit) "✏️ Шаблон «$t» обновлён!" else "📌 Шаблон «$t» сохранен!")
@@ -2374,7 +2372,7 @@ class MainActivity : AppCompatActivity() {
         val cleanFio = currentFio.trim()
         if (cleanFio.length >= 3) {
             lifecycleScope.launch(Dispatchers.IO) {
-                dbHelper.getBestCardForPatient(cleanFio)?.let { card ->
+                cardRepository.getBestCardForPatient(cleanFio)?.let { card ->
                     withContext(Dispatchers.Main) {
                         exactCardContainer.addView(TextView(this@MainActivity).apply {
                             text = "👤 ЗАПОЛНИТЬ ИЗ АРХИВА: ${cleanFio.uppercase()}"
@@ -2388,7 +2386,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        val builtinCount = dbHelper.getBuiltinTemplateCountOnly()
+        val builtinCount = cardRepository.getBuiltinTemplateCountOnly()
         var showT = true
         val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 0, 0, 10) }
         val t1 = TextView(this).apply { text = "⭐ Образцы ($builtinCount)"; gravity = Gravity.CENTER; setPadding(16, 14, 16, 14); layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } }
@@ -2434,7 +2432,7 @@ class MainActivity : AppCompatActivity() {
             t2.typeface = if (!showT) Typeface.DEFAULT_BOLD else Typeface.DEFAULT; t2.setTextColor(if (!showT) Color.WHITE else Color.parseColor("#004D40")); t2.background = roundBg(if (!showT) "#00796B" else "#E0F2F1", 14f)
             lifecycleScope.launch(Dispatchers.IO) {
                 if (showT) {
-                    val list = dbHelper.searchBuiltInTemplates(q)
+                    val list = cardRepository.searchCustomTemplates(q)
                     withContext(Dispatchers.Main) {
                         if (q.isEmpty()) t1.text = "⭐ Образцы (${list.size})"
                         setupAdapter(lv, list.map { "${if (it.isCustom) "📌" else "⭐"} ${it.title}\n📋 ${it.mkb}" }, "#FFFDE7", "#FFE082") { pos ->
@@ -2442,12 +2440,12 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                 } else {
-                    val list = dbHelper.searchPatientSummaries(q)
+                    val list = cardRepository.searchPatientSummaries(q)
                     withContext(Dispatchers.Main) {
                         setupAdapter(lv, list.map { "👤 ${it.fio.uppercase()}\n📋 ${it.lastReason}" }, "#F0F8FF", "#BBDEFB") { pos ->
                             bs.dismiss()
                             lifecycleScope.launch(Dispatchers.IO) {
-                                dbHelper.getBestCardForPatient(list[pos].fio)?.let { c ->
+                                cardRepository.getBestCardForPatient(list[pos].fio)?.let { c ->
                                     withContext(Dispatchers.Main) { webView.evaluateJavascript("setAndApplyAutofill(${JSONObject.quote(c)});", null); toast("⚡ Заполнено!") }
                                 }
                             }
@@ -2526,7 +2524,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openSearchSheet(isBest: Boolean) {
-        val builtinCount = dbHelper.getBuiltinTemplateCountOnly()
+        val builtinCount = cardRepository.getBuiltinTemplateCountOnly()
         val (bs, root) = createSheet(if (isBest) "⭐ Образцы карт ($builtinCount шаблонов)" else "📂 Общий архив вызовов", if (isBest) "#E65100" else "#004D40")
         val titleTv = root.getChildAt(1) as? TextView
 
@@ -2554,13 +2552,13 @@ class MainActivity : AppCompatActivity() {
 
         fun run(q: String) = lifecycleScope.launch(Dispatchers.IO) {
             if (isBest) {
-                val list = dbHelper.searchBuiltInTemplates(q)
+                val list = cardRepository.searchCustomTemplates(q)
                 withContext(Dispatchers.Main) {
                     if (q.isEmpty()) titleTv?.text = "⭐ Образцы карт (${list.size} шаблонов)"
                     setupAdapter(lv, list.map { "${if (it.isCustom) "📌" else "⭐"} ${it.title}\n📋 ${it.mkb}" }, "#FFFDE7", "#FFE082") { pos -> bs.dismiss(); showTemplatePreview(list[pos]) }
                 }
             } else {
-                val list = dbHelper.searchPatientSummaries(q)
+                val list = cardRepository.searchPatientSummaries(q)
                 withContext(Dispatchers.Main) {
                     setupAdapter(lv, list.map { "👤 ${it.fio.uppercase()}${if (it.callCount > 1) " [${it.callCount}]" else ""}\nСохранено: ${sdf.format(Date(it.lastTimestamp))}\n• ${it.lastReason}" }, "#F7FAFA", "#E0EAEA") { pos -> bs.dismiss(); showPatientHistory(list[pos].fio) }
                 }
@@ -2597,7 +2595,7 @@ class MainActivity : AppCompatActivity() {
                 setImageResource(android.R.drawable.ic_menu_delete); background = roundBg("#FFEBEE", 16f); setPadding(18, 16, 18, 16)
                 setOnClickListener {
                     AlertDialog.Builder(this@MainActivity).setTitle("Удалить шаблон?").setPositiveButton("Удалить") { _, _ ->
-                        lifecycleScope.launch(Dispatchers.IO) { if (dbHelper.deleteCustomTemplate(s.id)) withContext(Dispatchers.Main) { toast("Удалено"); bs.dismiss() } }
+                        lifecycleScope.launch(Dispatchers.IO) { if (cardRepository.deleteCustomTemplate(s.id)) withContext(Dispatchers.Main) { toast("Удалено"); bs.dismiss() } }
                     }.setNegativeButton("Отмена", null).show()
                 }
             })
@@ -2609,7 +2607,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showPatientHistory(fio: String) = lifecycleScope.launch(Dispatchers.IO) {
-        val history = dbHelper.getPatientHistory(fio).toMutableList()
+        val history = cardRepository.getPatientHistory(fio).toMutableList()
         if (history.isEmpty()) return@launch
         withContext(Dispatchers.Main) {
             val (bs, root) = createSheet(fio.uppercase(), "#004D40")
@@ -2647,14 +2645,14 @@ class MainActivity : AppCompatActivity() {
                     }
                     AlertDialog.Builder(this@MainActivity).setTitle("Сохранить в свои шаблоны").setMessage("ФИО и адрес будут удалены.").setView(inp).setPositiveButton("Сохранить") { _, _ ->
                         val t = inp.text.toString().trim()
-                        if (t.isNotEmpty()) lifecycleScope.launch(Dispatchers.IO) { dbHelper.saveCustomTemplate(t, itm.jsonData); withContext(Dispatchers.Main) { toast("📌 Шаблон «$t» сохранен!") } }
+                        if (t.isNotEmpty()) lifecycleScope.launch(Dispatchers.IO) { cardRepository.saveCustomTemplate(t, itm.jsonData); withContext(Dispatchers.Main) { toast("📌 Шаблон «$t» сохранен!") } }
                     }.setNegativeButton("Отмена", null).show()
                 }
                 fillBtn.setOnClickListener { bs.dismiss(); webView.evaluateJavascript("setAndApplyAutofill(${JSONObject.quote(itm.jsonData)});", null); toast("⚡ Вставлено!") }
                 delBtn.setOnClickListener {
                     AlertDialog.Builder(this@MainActivity).setTitle("Удалить вызов?").setPositiveButton("Удалить") { _, _ ->
                         lifecycleScope.launch(Dispatchers.IO) {
-                            if (dbHelper.deleteCard(itm.id)) {
+                            if (cardRepository.deleteCard(itm.id)) {
                                 history.removeAt(selIdx)
                                 withContext(Dispatchers.Main) { toast("Удалено"); if (history.isEmpty()) bs.dismiss() else { selIdx = 0; render() } }
                             }
@@ -3085,9 +3083,12 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun saveApiCardForced(jsonStr: String) = lifecycleScope.launch(Dispatchers.IO) {
             parseServerCardJson(jsonStr)?.let { (fio, bDate, sc) ->
-                dbHelper.saveOrUpdateCard(fio, bDate, sc.first, sc.second.toString())
+                cardRepository.saveOrUpdateCard(fio, bDate, sc.first, sc.second.toString())
                 withContext(Dispatchers.Main) { toast("💾 Карта $fio сохранена в архив!") }
             }
         }
     }
 }
+
+
+

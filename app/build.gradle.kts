@@ -1,9 +1,6 @@
-import java.io.File
+﻿import java.io.File
 
-plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-}
+plugins {\n    id("com.android.application")\n    id("org.jetbrains.kotlin.android")\n    id("org.jetbrains.kotlin.kapt")\n}
 
 val vCode = project.findProperty("appVersionCode")?.toString()?.toIntOrNull() ?: 1
 val vName = project.findProperty("appVersionName")?.toString() ?: "3.10.0"
@@ -65,4 +62,10 @@ dependencies {
     implementation("com.google.android.material:material:1.11.0")
     implementation("androidx.webkit:webkit:1.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+
+    // Room
+    val room_version = "2.6.1"
+    implementation("androidx.room:room-runtime:$room_version")
+    implementation("androidx.room:room-ktx:$room_version")
+    kapt("androidx.room:room-compiler:$room_version")
 }

@@ -1,9 +1,10 @@
-package by.brest103.ssmpplus
+﻿package by.brest103.ssmpplus
 
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteOpenHelper\nimport android.util.Log
+import android.database.sqlite.SQLiteOpenHelper
+import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.InputStream

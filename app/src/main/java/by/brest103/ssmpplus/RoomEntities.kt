@@ -1,4 +1,4 @@
-package by.brest103.ssmpplus
+﻿package by.brest103.ssmpplus
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

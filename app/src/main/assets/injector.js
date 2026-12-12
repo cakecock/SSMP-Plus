@@ -1117,7 +1117,9 @@
             const data = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
 
             function setVal(inp, val, allowEmpty = false) {
-                if (!inp || val === undefined || val === null || inp.disabled || isInConclusion(inp)) return;
+                // Allow remarks field in conclusion section
+                const isRemarks = inp.getAttribute && inp.getAttribute('name') === 'remarks';
+                if (!inp || val === undefined || val === null || inp.disabled || (!isRemarks && isInConclusion(inp))) return;
                 const str = cleanVal(val);
                 const prev = cleanVal(inp.value);
                 if (!allowEmpty && !str) return;
@@ -1134,7 +1136,7 @@
 
             function getRealInputsAutofill(container) {
                 return Array.from(container.querySelectorAll('textarea:not([disabled]), input:not([type="hidden"]):not([disabled])'))
-                    .filter(el => !el.classList.contains('MuiSelect-nativeInput') && !el.classList.contains('MuiTextareaAutosize-shadow') && el.getAttribute('aria-hidden') !== 'true' && el.tabIndex !== -1 && !isInConclusion(el));
+                    .filter(el => !el.classList.contains('MuiSelect-nativeInput') && !el.classList.contains('MuiTextareaAutosize-shadow') && el.getAttribute('aria-hidden') !== 'true' && el.tabIndex !== -1 && !(isInConclusion(el) && (el.getAttribute && el.getAttribute('name') !== 'remarks')));
             }
 
             function findInputs(keywords, exact = false) {
@@ -1585,6 +1587,7 @@
             setAll(["перенесенные заболевания"], data.pastDiseases ?? "", false, true);
             setAll(["предварительный диагноз"], data.diagnosis ?? "", false, true);
             setAll(["локальный статус"], data.localStatus ?? "", false, true);
+            setAll(["примечания", "remarks"], data.remarks ?? "", false, true);
             if (data.mkb) await fillMkbAutocomplete(data.mkb);
 
             fillBP(true, data.bpAdapted ?? "", true);

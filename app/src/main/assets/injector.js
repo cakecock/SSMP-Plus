@@ -725,8 +725,7 @@
             c._domMedications = medItems.map(m => {
                 const rtStr = (m.route && !m.route.includes('не определен')) ? ` [${m.route}]` : '';
                 return `${m.name} — ${m.qty}${rtStr}`;
-            }).join(";
-• ");
+            }).join(";\n• ");
         }
     }
 
@@ -1182,8 +1181,7 @@
 
                             if (foundInp && !res.includes(foundInp)) {
                                 const holderText = cleanVal((foundInp.closest('.MuiFormControl-root') || foundInp.parentElement)?.innerText).toLowerCase();
-                                if (!searchingFio && (holderText === 'фио' || holderText.startsWith('фио
-') || holderText.includes('фио пациента'))) continue;
+                                if (!searchingFio && (holderText === 'фио' || holderText.startsWith('фио\n') || holderText.includes('фио пациента'))) continue;
                                 if (searchingFio) {
                                     const rowTxt = (foundInp.closest('.MuiGrid-container') || foundInp.parentElement?.parentElement?.parentElement)?.innerText || '';
                                     if (rowTxt.includes('Должность') || rowTxt.includes('передачи мед.работнику')) continue;
@@ -2026,8 +2024,7 @@
                 (failed ? `, не найдено: ${failed}` : '');
             window.AndroidBridge?.notifyUser(msg);
             if (failed > 0 && diagLog.length) {
-                window.AndroidBridge?.showDebugDialog?.('🩺 Диагностика препаратов', diagLog.join('
-'));
+                window.AndroidBridge?.showDebugDialog?.('🩺 Диагностика препаратов', diagLog.join('\n'));
             }
         } catch (e) {
             console.error(e);
@@ -2065,8 +2062,7 @@
                     if (inps.length > 0) {
                         const inp = inps[0];
                         const cur = (inp.value || '').trim();
-                        const finalVal = (appendMode && cur) ? (cur + "
-" + textToInsert) : textToInsert;
+                        const finalVal = (appendMode && cur) ? (cur + "\n" + textToInsert) : textToInsert;
                         const proto = inp.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
                         const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
                         if (setter) setter.call(inp, finalVal); else inp.value = finalVal;

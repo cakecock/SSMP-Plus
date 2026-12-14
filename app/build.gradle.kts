@@ -7,7 +7,7 @@ plugins {
 }
 
 val vCode = project.findProperty("appVersionCode")?.toString()?.toIntOrNull() ?: 1
-val vName = project.findProperty("appVersionName")?.toString() ?: "3.10.18"
+val vName = project.findProperty("appVersionName")?.toString() ?: "3.10.19"
 
 android {
     namespace = "by.brest103.ssmpplus"

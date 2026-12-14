@@ -1,7 +1,6 @@
 ﻿package by.brest103.ssmpplus
 
 import androidx.room.*
-import kotlinx.coroutines.flow.Flow
 
 /**
  * DAO for cards table operations.
@@ -22,10 +21,10 @@ interface CardDao {
     suspend fun delete(card: CardEntity): Int
 
     @Query("DELETE FROM cards WHERE id = :id AND is_builtin = 0")
-    suspend fun deleteUserCard(cardId: Long): Int
+    suspend fun deleteUserCard(id: Long): Int
 
     @Query("DELETE FROM cards WHERE id = :id AND is_builtin = :type")
-    suspend fun deleteBuiltin(cardId: Long, type: Int): Int
+    suspend fun deleteBuiltin(id: Long, type: Int): Int
 
     // ===== Queries =====
 
@@ -47,49 +46,23 @@ interface CardDao {
     @Query("SELECT * FROM cards WHERE is_builtin = 0 ORDER BY timestamp DESC")
     suspend fun getAllUserCards(): List<CardEntity>
 
-    // Built-in templates (is_builtin = 2)
+    // Built-in / custom templates (is_builtin = 2)
     @Query("SELECT * FROM cards WHERE is_builtin = 2 ORDER BY timestamp DESC")
     suspend fun getCustomTemplates(): List<CardEntity>
 
     @Query("SELECT * FROM cards WHERE is_builtin = 2 AND fio = :title")
     suspend fun getCustomTemplateByTitle(title: String): CardEntity?
 
+    // Med presets (is_builtin = 3)
     @Query("SELECT * FROM cards WHERE is_builtin = 3 ORDER BY timestamp DESC")
     suspend fun getMedPresets(): List<CardEntity>
 
     @Query("SELECT * FROM cards WHERE is_builtin = 3 AND fio = :title")
     suspend fun getMedPresetByTitle(title: String): CardEntity?
 
-    // Patient summaries (for history)
-    @Query("""
-        SELECT fio, birth_date, COUNT(*) as callCount, MAX(timestamp) as lastTimestamp,
-               (SELECT json_extract(json_data, '$.diagnosis') FROM cards c2 
-                WHERE c2.fio = cards.fio AND c2.is_builtin = 0 
-                ORDER BY c2.timestamp DESC LIMIT 1) as lastReason
-        FROM cards 
-        WHERE is_builtin = 0 
-        GROUP BY fio, birth_date
-        ORDER BY lastTimestamp DESC
-        LIMIT :limit
-    """)
-    suspend fun searchPatientSummaries(query: String, limit: Int = 40): List<PatientSummaryEntity>
-
-    @Query("""
-        SELECT fio, birth_date, COUNT(*) as callCount, MAX(timestamp) as lastTimestamp,
-               (SELECT json_extract(json_data, '$.diagnosis') FROM cards c2 
-                WHERE c2.fio = cards.fio AND c2.is_builtin = 0 
-                ORDER BY c2.timestamp DESC LIMIT 1) as lastReason
-        FROM cards 
-        WHERE is_builtin = 0 
-        GROUP BY fio, birth_date
-        ORDER BY lastTimestamp DESC
-        LIMIT :limit
-    """)
-    suspend fun getPatientSummaries(limit: Int = 40): List<PatientSummaryEntity>
-
     // Patient history
     @Query("SELECT * FROM cards WHERE fio = :fio AND is_builtin = 0 ORDER BY timestamp DESC LIMIT :limit")
-    suspend fun getPatientHistory(fio: String, limit: Int = 15): List<CardEntity>
+    suspend fun getPatientHistory(fio: String, limit: Int): List<CardEntity>
 
     // Search templates
     @Query("SELECT * FROM cards WHERE is_builtin = 2 AND (fio LIKE :query OR json_data LIKE :query) ORDER BY timestamp DESC")
@@ -99,7 +72,7 @@ interface CardDao {
     suspend fun searchMedPresets(query: String): List<CardEntity>
 
     // Export/Import
-    @Query("SELECT fio, birth_date, timestamp, score, json_data, is_builtin FROM cards WHERE is_builtin IN (0, 2, 3)")
+    @Query("SELECT * FROM cards WHERE is_builtin IN (0, 2, 3)")
     suspend fun exportAll(): List<CardEntity>
 
     // Stats

@@ -45,7 +45,9 @@ object MzrbCatalog {
 
     private fun load(context: Context): List<MzrbProtocol> {
         cached?.let { return it }
+        // Strip an optional UTF-8 BOM: JSONArray() would reject it otherwise.
         val raw = context.assets.open("mzrb_protocols.json").bufferedReader().use { it.readText() }
+            .removePrefix("\uFEFF")
         val arr = JSONArray(raw)
         val list = (0 until arr.length()).map { i ->
             val row = arr.getJSONArray(i)

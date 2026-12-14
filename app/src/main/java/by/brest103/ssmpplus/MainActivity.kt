@@ -31,7 +31,6 @@ import androidx.webkit.*
 import com.google.android.material.bottomsheet.*
 import kotlinx.coroutines.*
 import org.json.*
-import kotlinx.coroutines.Dispatchers
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -44,7 +43,7 @@ data class MkbCodeItem(val code: String, val name: String, val letter: String)
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
-    private lateinit var dbHelper: DatabaseHelper
+    private lateinit var cardRepository: CardRepository
     private var backPressedTime: Long = 0
     private var mkbLoadJob: Job? = null
 
@@ -196,7 +195,7 @@ class MainActivity : AppCompatActivity() {
         uri?.let {
             lifecycleScope.launch(Dispatchers.IO) {
                 try {
-                    val data = cardRepository.exportDatabase()()
+                    val data = cardRepository.exportDatabase()
                     contentResolver.openOutputStream(it)?.use { out -> out.write(data.toByteArray(Charsets.UTF_8)) }
                     withContext(Dispatchers.Main) { toast("📤 База экспортирована!") }
                 } catch (e: Exception) { withContext(Dispatchers.Main) { toast("Ошибка экспорта: ${e.message}") } }
@@ -457,7 +456,9 @@ class MainActivity : AppCompatActivity() {
             webView.destroy()
         }
         try { CookieManager.getInstance().flush() } catch (_: Exception) {}
-        if (::cardRepository.isInitialized) {            // CardRepository does not need explicit close        }
+        if (::cardRepository.isInitialized) {
+            // CardRepository does not need explicit close
+        }
         super.onDestroy()
     }
 
@@ -2387,7 +2388,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        val builtinCount = cardRepository.getBuiltinTemplateCountOnly()()
+        val builtinCount = cardRepository.getBuiltinTemplateCountOnly()
         var showT = true
         val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 0, 0, 10) }
         val t1 = TextView(this).apply { text = "⭐ Образцы ($builtinCount)"; gravity = Gravity.CENTER; setPadding(16, 14, 16, 14); layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } }
@@ -2525,7 +2526,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openSearchSheet(isBest: Boolean) {
-        val builtinCount = cardRepository.getBuiltinTemplateCountOnly()()
+        val builtinCount = cardRepository.getBuiltinTemplateCountOnly()
         val (bs, root) = createSheet(if (isBest) "⭐ Образцы карт ($builtinCount шаблонов)" else "📂 Общий архив вызовов", if (isBest) "#E65100" else "#004D40")
         val titleTv = root.getChildAt(1) as? TextView
 
@@ -3088,10 +3089,5 @@ class MainActivity : AppCompatActivity() {
                 withContext(Dispatchers.Main) { toast("💾 Карта $fio сохранена в архив!") }
             }
         }
-    }
 }
 }
-}}
-}}
-}}
-}}

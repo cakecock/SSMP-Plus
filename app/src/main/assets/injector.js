@@ -1035,12 +1035,6 @@
 
         const activeTabBefore = Array.from(document.querySelectorAll('[role="tab"], button'))
             .find(b => b.getBoundingClientRect().top < 140 && (b.getAttribute('aria-selected') === 'true' || b.className.includes('Mui-selected')));
-        // Helper: get value from data only if not null/undefined (empty string = skip field)
-        function getDataVal(key, defaultVal) {
-            const v = data[key];
-            return (v === null || v === undefined) ? defaultVal : v;
-        }
-
         if (activeTabBefore && (activeTabBefore.innerText || '').toUpperCase().includes('ЗАКЛЮЧЕНИЕ')) {
             return;
         }
@@ -1121,10 +1115,17 @@
         try {
             const data = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
 
+            // Helper: get value from data only if not null/undefined (empty string = skip field)
+            function getDataVal(key, defaultVal) {
+                const v = data[key];
+                return (v === null || v === undefined) ? defaultVal : v;
+            }
+
             function setVal(inp, val, allowEmpty = false) {
+                if (!inp) return;
                 // Allow remarks field in conclusion section
                 const isRemarks = inp.getAttribute && inp.getAttribute('name') === 'remarks';
-                if (!inp || val === undefined || val === null || inp.disabled || (!isRemarks && isInConclusion(inp))) return;
+                if (val === undefined || val === null || inp.disabled || (!isRemarks && isInConclusion(inp))) return;
                 const str = cleanVal(val);
                 const prev = cleanVal(inp.value);
                 if (!allowEmpty && !str) return;

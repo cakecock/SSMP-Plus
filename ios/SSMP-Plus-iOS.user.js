@@ -1,7 +1,7 @@
 ﻿// ==UserScript==
 // @name         SSMP Plus (iOS / Safari Edition)
 // @namespace    https://soft.103brest.by/ssmp/
-// @version      3.10.19
+// @version      3.10.20
 // @description  Полный мобильный ассистент СМП (г. Брест): точный автопилот, 73 шаблона, личные шаблоны, наборы препаратов с выпадающим каталогом сайта, история пациентов, МКБ-10, 13 модулей Помощника СМП (Аудит карты, ЭКГ, СЛР-таймер, Пост. №118, 10 шкал, 71 яд/антидот, 20 лекарств, приказы МЗ РБ) и каталог 401 клинического протокола МЗ РБ.
 // @author       SSMP Plus & Nova
 // @match        https://soft.103brest.by/*
@@ -1259,11 +1259,6 @@ function formatCardText(jsonStr) {
     };
 
     window.applyAutofill = async function(jsonStr) {
-    // Helper: get value from data only if not null/undefined (empty string = skip field)
-    function getDataVal(key, defaultVal) {
-        const v = data[key];
-        return (v === null || v === undefined) ? defaultVal : v;
-    }
     if (window.b103IsApplying) return;
 
     const savedScrollWinY = window.scrollY || document.documentElement.scrollTop || 0;
@@ -1345,8 +1340,17 @@ function formatCardText(jsonStr) {
     try {
         const data = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
 
+        // Helper: get value from data only if not null/undefined (empty string = skip field)
+        function getDataVal(key, defaultVal) {
+            const v = data[key];
+            return (v === null || v === undefined) ? defaultVal : v;
+        }
+
         function setVal(inp, val, allowEmpty = false) {
-            if (!inp || val === undefined || val === null || inp.disabled || isInConclusion(inp)) return;
+            if (!inp) return;
+            // Allow remarks field in conclusion section
+            const isRemarks = inp.getAttribute && inp.getAttribute('name') === 'remarks';
+            if (val === undefined || val === null || inp.disabled || (!isRemarks && isInConclusion(inp))) return;
             const str = cleanVal(val);
             const prev = cleanVal(inp.value);
             if (!allowEmpty && !str) return;
@@ -1363,7 +1367,7 @@ function formatCardText(jsonStr) {
 
         function getRealInputsAutofill(container) {
             return Array.from(container.querySelectorAll('textarea:not([disabled]), input:not([type="hidden"]):not([disabled])'))
-                .filter(el => !el.classList.contains('MuiSelect-nativeInput') && !el.classList.contains('MuiTextareaAutosize-shadow') && el.getAttribute('aria-hidden') !== 'true' && el.tabIndex !== -1 && !isInConclusion(el));
+                .filter(el => !el.classList.contains('MuiSelect-nativeInput') && !el.classList.contains('MuiTextareaAutosize-shadow') && el.getAttribute('aria-hidden') !== 'true' && el.tabIndex !== -1 && !(isInConclusion(el) && (el.getAttribute && el.getAttribute('name') !== 'remarks')));
         }
 
         function findInputs(keywords, exact = false) {
@@ -1804,6 +1808,7 @@ function formatCardText(jsonStr) {
         setAll(['перенесенные заболевания'], data.pastDiseases ?? '', false, true);
         setAll(['предварительный диагноз'], data.diagnosis ?? '', false, true);
         setAll(['локальный статус'], data.localStatus ?? '', false, true);
+        setAll(['примечания', 'remarks'], data.remarks ?? '', false, true);
         if (data.mkb) await fillMkbAutocomplete(data.mkb);
 
         fillBP(true, data.bpAdapted ?? '', true);
